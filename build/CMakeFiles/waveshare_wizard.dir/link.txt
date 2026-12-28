@@ -1,0 +1,1 @@
+/usr/bin/c++ CMakeFiles/waveshare_wizard.dir/src/main.cpp.o CMakeFiles/waveshare_wizard.dir/src/servo_control.cpp.o CMakeFiles/waveshare_wizard.dir/src/user_interface.cpp.o CMakeFiles/waveshare_wizard.dir/waveshare_driver/SCS.cpp.o CMakeFiles/waveshare_wizard.dir/waveshare_driver/SCSerial.cpp.o -o waveshare_wizard  /usr/lib/x86_64-linux-gnu/libgpiod.so 
