@@ -2,6 +2,7 @@
 #include "SCSerial.h"
 
 #include <utility>
+#include <unistd.h>
 
 ServoControl::ServoControl(std::string port, unsigned int tx_gpio,
                            unsigned int rx_gpio)
@@ -40,7 +41,9 @@ std::vector<ServoControl::ServoInfo> ServoControl::scan(
                         on_servo(info);
                     }
                 }
+                
             }
+            sleep(100);
         } catch (...) {
             serial.end();
             throw;

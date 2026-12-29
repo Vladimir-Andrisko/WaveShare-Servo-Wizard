@@ -147,7 +147,7 @@ bool SCSerial::begin(int baudRate, const char *serialPort, unsigned int txEnable
 
     txBufLen = 0;
 
-	gpio_chip_ = gpiod_chip_open_by_name("gpiochip0");
+	gpio_chip_ = gpiod_chip_open_by_name("gpiochip4");
 	if(!gpio_chip_){
 		end();
 		return false;
