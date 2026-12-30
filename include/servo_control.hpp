@@ -16,6 +16,7 @@ public:
     using ServoCallback = std::function<void(const ServoInfo&)>;
 
     ServoControl(std::string port, unsigned int tx_gpio, unsigned int rx_gpio);
+    bool read_states(int id, int baudrate);
 
     std::vector<ServoInfo> scan(
         const BaudrateCallback& on_baudrate = {},

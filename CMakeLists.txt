@@ -21,6 +21,7 @@ add_executable(waveshare_wizard
     src/user_interface.cpp
     ${SDK_SOURCE_DIR}/SCS.cpp
     ${SDK_SOURCE_DIR}/SCSerial.cpp
+    ${SDK_SOURCE_DIR}/SMS_STS.cpp
 )
 
 target_include_directories(waveshare_wizard PRIVATE

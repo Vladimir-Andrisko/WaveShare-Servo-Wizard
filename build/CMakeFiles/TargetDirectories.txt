@@ -1,0 +1,3 @@
+/home/vladimir/Desktop/WaveShare-Servo-Wizard/build/CMakeFiles/waveshare_wizard.dir
+/home/vladimir/Desktop/WaveShare-Servo-Wizard/build/CMakeFiles/edit_cache.dir
+/home/vladimir/Desktop/WaveShare-Servo-Wizard/build/CMakeFiles/rebuild_cache.dir
