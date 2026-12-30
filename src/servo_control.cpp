@@ -59,6 +59,9 @@ std::vector<ServoControl::ServoInfo> ServoControl::scan(
 }
 
 
+#include "SMS_STS.h"
+#include <iostream>
+#include <iomanip>
 
 bool ServoControl::read_states(int id, int baudrate)
 {
@@ -80,37 +83,92 @@ bool ServoControl::read_states(int id, int baudrate)
         return false;
     }
 
-    if (!servo.FeedBack(id)) {
-        std::cerr << "Failed to read servo feedback\n";
-        servo.end();
-        return false;
-    }
+    bool success = true;
 
-    std::cout << "\n--- SMS_STS INFO ---\n";
-    std::cout << "ID:          " << id << '\n';
-    std::cout << "Baudrate:    " << baudrate << '\n';
-    std::cout << "Status:      " << static_cast<int>(servo.Error) << '\n';
+    auto read_register = [&](const char* name, int address, int size = 1) {
+        int value = (size == 1)
+            ? servo.readByte(id, address)
+            : servo.readWord(id, address);
 
-    std::cout << "\n--- FEEDBACK ---\n";
-    std::cout << "Position:    " << servo.ReadPos(-1) << '\n';
-    std::cout << "Speed:       " << servo.ReadSpeed(-1) << '\n';
-    std::cout << "Load:        " << servo.ReadLoad(-1) << '\n';
-    std::cout << "Voltage:     " << servo.ReadVoltage(-1) / 10.0 << " V\n";
-    std::cout << "Temperature: " << servo.ReadTemper(-1) << " C\n";
-    std::cout << "Moving:      " << servo.ReadMove(-1) << '\n';
-    std::cout << "Current:     " << servo.ReadCurrent(-1) << " (raw)\n";
+        std::cout << std::right << std::setw(3) << address << " | "
+                  << std::left << std::setw(35) << name << " | ";
 
-    std::cout << "\n--- CONFIGURATION ---\n";
-    std::cout << "Mode:         " << servo.readByte(id, SMS_STS_MODE) << '\n';
-    std::cout << "Torque enable:" << servo.readByte(id, SMS_STS_TORQUE_ENABLE) << '\n';
-    std::cout << "EEPROM lock:  " << servo.readByte(id, SMS_STS_LOCK) << '\n';
-    std::cout << "Acceleration: " << servo.ReadAcc(id) << '\n';
-    std::cout << "Goal position: " << servo.readWord(id, SMS_STS_GOAL_POSITION_L) << '\n';
-    std::cout << "Goal speed:    " << servo.readWord(id, SMS_STS_GOAL_SPEED_L) << '\n';
-    std::cout << "Goal time:     " << servo.readWord(id, SMS_STS_GOAL_TIME_L) << '\n';
-    std::cout << "Torque limit:  " << servo.readWord(id, SMS_STS_TORQUE_LIMIT_L) << '\n';
+        if (value == -1) {
+            std::cout << "READ ERROR\n";
+            success = false;
+        } else {
+            std::cout << value << '\n';
+        }
+    };
+
+    std::cout << "\n--- EEPROM (READ ONLY) ---\n";
+
+    read_register("Firmware version", SMS_STS_FIRMWARE_VER_L, 2);
+    read_register("Model", SMS_STS_MODEL_L, 2);
+
+    std::cout << "\n--- EEPROM (READ/WRITE) ---\n";
+
+    read_register("ID", SMS_STS_ID);
+    read_register("Baudrate", SMS_STS_BAUD_RATE);
+    read_register("Return delay", SMS_STS_RETURN_DELAY);
+    read_register("Response status level", SMS_STS_RESPONSE_STATUS_LEVEL);
+    read_register("Min angle limit", SMS_STS_MIN_ANGLE_LIMIT_L, 2);
+    read_register("Max angle limit", SMS_STS_MAX_ANGLE_LIMIT_L, 2);
+    read_register("Max temperature limit", SMS_STS_MAX_TEMPERATURE_LIMIT);
+    read_register("Max input voltage", SMS_STS_MAX_INPUT_VOLT);
+    read_register("Min input voltage", SMS_STS_MIN_INPUT_VOLT);
+    read_register("Max torque", SMS_STS_MAX_TORQUE_L, 2);
+    read_register("Phase", SMS_STS_PHASE);
+    read_register("Unloading condition", SMS_STS_UNLOADING_CONDITION);
+    read_register("LED alarm condition", SMS_STS_LED_ALARM_CONDITION);
+    read_register("Mode 0 P coefficient", SMS_STS_MODE0_P_COEF);
+    read_register("Mode 0 D coefficient", SMS_STS_MODE0_D_COEF);
+    read_register("Mode 0 I coefficient", SMS_STS_MODE0_I_COEF);
+    read_register("Minimum startup force", SMS_STS_MINIMUM_STARTUP_FORCE_L, 2);
+    read_register("CW dead zone", SMS_STS_CW_DEAD);
+    read_register("CCW dead zone", SMS_STS_CCW_DEAD);
+    read_register("Protection current", SMS_STS_PROTECTION_CURRENT_L, 2);
+    read_register("Angular resolution", SMS_STS_ANGULAR_RESOLUTION);
+    read_register("Offset", SMS_STS_OFS_L, 2);
+    read_register("Operating mode", SMS_STS_MODE);
+    read_register("Protective torque", SMS_STS_PROTECTIVE_TORQUE);
+    read_register("Protection time", SMS_STS_PROTECTION_TIME);
+    read_register("Overload torque", SMS_STS_OVERLOAD_TORQUE);
+    read_register("Mode 1 P coefficient", SMS_STS_MODE1_P_COEF);
+    read_register("Overcurrent protection time", SMS_STS_OVER_CURRENT_PROTECTION_TIME);
+    read_register("Mode 1 I coefficient", SMS_STS_MODE1_I_COEF);
+
+    std::cout << "\n--- SRAM (READ/WRITE) ---\n";
+
+    read_register("Torque enable", SMS_STS_TORQUE_ENABLE);
+    read_register("Acceleration", SMS_STS_ACC);
+    read_register("Goal position", SMS_STS_GOAL_POSITION_L, 2);
+    read_register("Goal time", SMS_STS_GOAL_TIME_L, 2);
+    read_register("Goal speed", SMS_STS_GOAL_SPEED_L, 2);
+    read_register("Torque limit", SMS_STS_TORQUE_LIMIT_L, 2);
+    read_register("EEPROM lock", SMS_STS_LOCK);
+
+    std::cout << "\n--- SRAM (READ ONLY) ---\n";
+
+    read_register("Present position", SMS_STS_PRESENT_POSITION_L, 2);
+    read_register("Present speed", SMS_STS_PRESENT_SPEED_L, 2);
+    read_register("Present load", SMS_STS_PRESENT_LOAD_L, 2);
+    read_register("Present voltage", SMS_STS_PRESENT_VOLTAGE);
+    read_register("Present temperature", SMS_STS_PRESENT_TEMPERATURE);
+    read_register("Moving", SMS_STS_MOVING);
+    read_register("Present current", SMS_STS_PRESENT_CURRENT_L, 2);
+
+    std::cout << "\n--- EXTENDED REGISTERS ---\n";
+
+    read_register("Moving threshold", SMS_STS_MOVING_THRESHOLD);
+    read_register("DTS", SMS_STS_DTS);
+    read_register("Vk(ms)", SMS_STS_VK_MS);
+    read_register("VMin", SMS_STS_VMIN);
+    read_register("VMax", SMS_STS_VMAX);
+    read_register("AMax", SMS_STS_AMAX);
+    read_register("KAcc", SMS_STS_KACC);
 
     servo.end();
 
-    return true;
+    return success;
 }
